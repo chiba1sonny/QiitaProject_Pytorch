@@ -1,3 +1,31 @@
+# PyTorch learning lab
+
+Start with a CPU-only example, then move to the MNIST tutorial below.
+
+```sh
+python -m pip install -r requirements.txt
+python QP_simple/net_made_of_mdl.py
+python -m unittest -v
+```
+
+The first command after installation performs one gradient update on a synthetic batch of four vectors. Look for the loss and the **(4, 10)** output shape. Compare [the Module implementation](QP_simple/net_made_of_mdl.py) with [Sequential](QP_simple/net_made_of_seq.py).
+
+## Load your own images
+
+Save images in `dataset/train/ants/` and `dataset/train/bees/`. The folder name becomes the label.
+
+```python
+from dataset import mydata
+
+ants = mydata("dataset/train", "ants")
+image, label = ants[0]
+print(image.size, label)
+```
+
+Pass a transform to convert images to equal-sized tensors before batching. The examples below additionally use torchvision for MNIST. The independent logging exercise in transforms.py uses tensorboardX and a local example image.
+
+---
+
 # Qiita Project Pytorch Tutorial
 ### Ongoing
 

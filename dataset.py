@@ -1,25 +1,26 @@
-from torch.utils.data import dataset
+"""A single class folder as a PyTorch Dataset."""
+from pathlib import Path
+
 from PIL import Image
-import os
+from torch.utils.data import Dataset
+
 
 class mydata(Dataset):
-
-    def __init__(self, root_dir, label_dir):
-        self.root_dir = root_dir
-        self.label_dir = lebel_dir
-        self.path = os.path.join(self.root_dir, self.label_dir)
-        self.img_path = os.listdir(self.path)
+    def __init__(self, root_dir, label_dir, transform=None):
+        self.label_dir = label_dir
+        self.transform = transform
+        self.path = Path(root_dir) / label_dir
+        self.img_path = sorted(
+            p for p in self.path.iterdir()
+            if p.is_file() and p.suffix.lower() in {".jpg", ".jpeg", ".png", ".bmp"}
+        )
 
     def __getitem__(self, idx):
-        img_name = self.img_path[idx]
-        img_item_path = os.path.join(self.root_dir, self.label_dir, img_name)
-        img = Image.open(img_item_path)
-        label = self.label_dir
-        return img,label
+        with Image.open(self.img_path[idx]) as file:
+            image = file.convert("RGB")
+        if self.transform:
+            image = self.transform(image)
+        return image, self.label_dir
 
     def __len__(self):
         return len(self.img_path)
-
-root_dir = 'dataset/train'
-ant_label_dir = 'ants'
-bees_label_dir = 'bees'
